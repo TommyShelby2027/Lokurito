@@ -65,6 +65,16 @@ img,audio{ -webkit-user-drag:none }
 #volume{width:48px;accent-color:#e75bff;cursor:pointer}
 #nextBtn{border:0;background:none;color:#f5caff;font-size:20px;cursor:pointer}
 #player audio{display:none}
+#siteFooter{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:12;
+  width:max-content;max-width:94vw;text-align:center;padding:7px 16px;border-radius:12px;
+  background:rgba(16,0,29,.72);border:1px solid rgba(233,107,255,.55);
+  box-shadow:0 0 12px rgba(213,44,255,.35);color:#ffe6ff;text-shadow:0 0 7px #d34cff;
+  font-family:Georgia,serif;pointer-events:auto}
+#siteFooter .footer-title{font-size:14px;font-weight:bold;letter-spacing:1px;margin-bottom:3px}
+#siteFooter .footer-credit{font-size:11px}
+#siteFooter a{color:#ffb6ff;font-weight:bold;text-decoration:none}
+#siteFooter a:hover{text-decoration:underline;color:#fff}
+@media(max-width:600px){#siteFooter{bottom:6px;padding:5px 10px}#siteFooter .footer-title{font-size:11px}#siteFooter .footer-credit{font-size:9px}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
   z-index:100;padding:12px 22px;border:1px solid #f3a0ff;border-radius:12px;
   background:linear-gradient(110deg,#26003d,#7400a8,#28003e);color:#fff;
@@ -161,6 +171,10 @@ img,audio{ -webkit-user-drag:none }
 <div id="galleryZoom" role="button" aria-label="Cerrar imagen ampliada">
   <img id="galleryZoomImage" alt="Imagen ampliada">
 </div>
+<footer id="siteFooter">
+  <div class="footer-title">Galería Exclusiva 2027</div>
+  <div class="footer-credit">Creado por: Tommy <a href="https://xat.me/TommyShelby" target="_blank" rel="noopener noreferrer">(1533393338)</a></div>
+</footer>
 <div id="toast">Copyright - Acceso Prohibido</div>
 
 <script>
