@@ -52,7 +52,7 @@ img,audio{ -webkit-user-drag:none }
 #menu5{top:44.4%}#menu6{top:50.2%}#menu7{top:56.0%}
 #player{
   position:absolute;left:30.1%;top:85.4%;width:44.2%;height:8.2%;z-index:6;
-  display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:18px;
+  display:none;align-items:center;gap:9px;padding:7px 12px;border-radius:18px;
   background:linear-gradient(115deg,rgba(22,0,39,.97),rgba(47,0,73,.91));
   border:1.5px solid #e96bff;box-shadow:0 0 9px #d52cff,0 0 20px rgba(181,0,255,.65);
   font-family:Georgia,serif}
@@ -79,7 +79,17 @@ img,audio{ -webkit-user-drag:none }
 #infoTitle{margin:0 30px 14px;color:#f6c6ff;font-size:27px;text-shadow:0 0 9px #d83dff}
 #infoText{white-space:pre-line;line-height:1.7;color:#ffe6ff;font-size:17px}
 #closePanel{position:absolute;top:9px;right:12px;border:0;background:none;color:#ffd6ff;font-size:28px;cursor:pointer}
+#galleryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+#galleryGrid img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid #e96bff;
+  border-radius:12px;box-shadow:0 0 10px rgba(217,76,255,.55);cursor:zoom-in}
+#galleryZoom{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(0,0,0,.92);cursor:zoom-out}
+#galleryZoom img{max-width:96vw;max-height:92vh;object-fit:contain;border:1px solid #ef8aff;
+  border-radius:12px;box-shadow:0 0 25px #d94cff}
 @media(max-width:600px){
+  #infoBox{padding:25px 14px 18px}
+  #galleryGrid{gap:8px}
+
   #status-wrap{font-size:8px;gap:4px;padding:3px 5px}
   #status-dot{width:10px;height:10px}
   #player{gap:4px;padding:3px 5px;border-radius:8px}
@@ -135,6 +145,9 @@ img,audio{ -webkit-user-drag:none }
     <h2 id="infoTitle"></h2>
     <div id="infoText"></div>
   </div>
+</div>
+<div id="galleryZoom" role="button" aria-label="Cerrar imagen ampliada">
+  <img id="galleryZoomImage" alt="Imagen ampliada">
 </div>
 <div id="toast">Copyright - Acceso Prohibido</div>
 
@@ -237,22 +250,81 @@ progress.addEventListener("input", () => {
 volume.addEventListener("input", () => audio.volume = Number(volume.value));
 audio.volume = Number(volume.value);
 
-/* Ventanas de texto de los botones laterales. */
+/* Botones del menú: Mi Música alterna el player y Galería muestra las fotos. */
+const player = document.getElementById("player");
+const infoPanel = document.getElementById("infoPanel");
+const infoTitle = document.getElementById("infoTitle");
+const infoText = document.getElementById("infoText");
+
+const galleryPhotos = [
+  "https://i.imgur.com/FpJO8zl.jpeg",
+  "https://i.imgur.com/rtmF49V.jpeg",
+  "https://i.imgur.com/fA0tcgs.jpeg",
+  "https://i.imgur.com/fCalwTQ.png",
+  "https://i.imgur.com/thwgXr9.png"
+];
+
 document.querySelectorAll(".menu-hit").forEach(button => {
   button.addEventListener("click", () => {
-    const item = MENU_CONTENT[button.dataset.section];
+    const section = button.dataset.section;
+
+    if(section === "musica"){
+      closeInfo();
+      const isOpen = player.style.display === "flex";
+      player.style.display = isOpen ? "none" : "flex";
+      return;
+    }
+
+    if(section === "galeria"){
+      infoTitle.textContent = "Galería";
+      infoText.style.whiteSpace = "normal";
+      infoText.innerHTML = '<div id="galleryGrid">' +
+        galleryPhotos.map((src, index) =>
+          `<img src="${src}" alt="Foto ${index + 1}" loading="lazy">`
+        ).join("") +
+        '</div>';
+      infoPanel.style.display = "flex";
+      return;
+    }
+
+    const item = MENU_CONTENT[section];
     if(!item) return;
-    document.getElementById("infoTitle").textContent = item.title;
-    document.getElementById("infoText").textContent = item.text.replace(/\\n/g, "\n");
-    document.getElementById("infoPanel").style.display = "flex";
+    infoTitle.textContent = item.title;
+    infoText.style.whiteSpace = "pre-line";
+    infoText.textContent = item.text.replace(/\\n/g, "\n");
+    infoPanel.style.display = "flex";
   });
 });
-function closeInfo(){ document.getElementById("infoPanel").style.display = "none"; }
+
+function closeInfo(){
+  infoPanel.style.display = "none";
+}
+
 document.getElementById("closePanel").addEventListener("click", closeInfo);
-document.getElementById("infoPanel").addEventListener("click", e => {
+infoPanel.addEventListener("click", e => {
   if(e.target.id === "infoPanel") closeInfo();
 });
-document.addEventListener("keydown", e => { if(e.key === "Escape") closeInfo(); });
+
+const galleryZoom = document.getElementById("galleryZoom");
+const galleryZoomImage = document.getElementById("galleryZoomImage");
+
+infoText.addEventListener("click", e => {
+  if(e.target.matches("#galleryGrid img")){
+    galleryZoomImage.src = e.target.src;
+    galleryZoom.style.display = "flex";
+  }
+});
+galleryZoom.addEventListener("click", () => {
+  galleryZoom.style.display = "none";
+  galleryZoomImage.removeAttribute("src");
+});
+
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    closeInfo();
+    galleryZoom.style.display = "none";
+  }
+});
 
 /* Estado online de Gabr: consulta al entrar y luego cada 60 segundos. */
 async function updateStatus(){
