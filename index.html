@@ -52,10 +52,19 @@ img,audio{ -webkit-user-drag:none }
 #menu5{top:44.4%}#menu6{top:50.2%}#menu7{top:56.0%}
 #player{
   position:absolute;left:30.1%;top:85.4%;width:44.2%;height:8.2%;z-index:6;
-  display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:18px;
+  display:none;align-items:center;gap:9px;padding:7px 12px;border-radius:18px;
   background:linear-gradient(115deg,rgba(22,0,39,.97),rgba(47,0,73,.91));
   border:1.5px solid #e96bff;box-shadow:0 0 9px #d52cff,0 0 20px rgba(181,0,255,.65);
   font-family:Georgia,serif}
+#player.visible{display:flex}
+#infoText.gallery-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px
+}
+#infoText.gallery-grid img{
+  display:block;width:100%;height:190px;object-fit:cover;border-radius:12px;
+  border:1px solid #ef8aff;box-shadow:0 0 10px rgba(217,76,255,.45)
+}
+@media(max-width:600px){#infoText.gallery-grid img{height:125px}}
 #playBtn{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1px solid #fff;
   color:#fff;background:linear-gradient(145deg,#f18aff,#8500df);font-size:19px;cursor:pointer;
   box-shadow:0 0 9px #e34cff}
@@ -240,10 +249,32 @@ audio.volume = Number(volume.value);
 /* Ventanas de texto de los botones laterales. */
 document.querySelectorAll(".menu-hit").forEach(button => {
   button.addEventListener("click", () => {
-    const item = MENU_CONTENT[button.dataset.section];
+    const section = button.dataset.section;
+    const player = document.getElementById("player");
+
+    if(section === "musica"){
+      player.classList.toggle("visible");
+      closeInfo();
+      return;
+    }
+
+    const item = MENU_CONTENT[section];
     if(!item) return;
-    document.getElementById("infoTitle").textContent = item.title;
-    document.getElementById("infoText").textContent = item.text.replace(/\\n/g, "\n");
+    const title = document.getElementById("infoTitle");
+    const text = document.getElementById("infoText");
+    title.textContent = item.title;
+
+    if(section === "galeria"){
+      text.classList.add("gallery-grid");
+      text.innerHTML = `
+        <img src="https://i.imgur.com/FpJO8zl.jpeg" alt="Foto 1" loading="lazy">
+        <img src="https://i.imgur.com/rtmF49V.jpeg" alt="Foto 2" loading="lazy">
+        <img src="https://i.imgur.com/fA0tcgs.jpeg" alt="Foto 3" loading="lazy">
+      `;
+    }else{
+      text.classList.remove("gallery-grid");
+      text.textContent = item.text.replace(/\\n/g, "\n");
+    }
     document.getElementById("infoPanel").style.display = "flex";
   });
 });
