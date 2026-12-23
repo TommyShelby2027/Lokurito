@@ -82,6 +82,18 @@ img,audio{ -webkit-user-drag:none }
 #galleryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 #galleryGrid img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border:1px solid #e96bff;
   border-radius:12px;box-shadow:0 0 10px rgba(217,76,255,.55);cursor:zoom-in}
+#friendsList{display:flex;flex-direction:column;gap:11px;margin-top:8px}
+.friend-link{display:flex;align-items:center;justify-content:center;gap:9px;padding:11px 14px;
+  border:1px solid rgba(239,138,255,.75);border-radius:12px;background:rgba(100,0,140,.22);
+  color:#ffe6ff;text-decoration:none;font-size:17px;box-shadow:0 0 9px rgba(217,76,255,.25);
+  transition:background .2s,transform .2s}
+.friend-link:hover{background:rgba(180,45,220,.35);transform:translateY(-2px)}
+.friend-married{display:inline-block;margin-right:7px;padding:3px 7px;border-radius:7px;
+  border:1px solid #ff9cff;color:#ffb6ff;font-size:11px;font-weight:bold;letter-spacing:.5px}
+#videoList{display:flex;flex-direction:column;gap:16px;margin-top:10px}
+.video-frame{width:100%;aspect-ratio:16/9;border:1px solid #e96bff;border-radius:12px;
+  box-shadow:0 0 12px rgba(217,76,255,.35);background:#000}
+.video-label{margin:0 0 7px;color:#ffd6ff;font-size:15px}
 #galleryZoom{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
   padding:18px;background:rgba(0,0,0,.92);cursor:zoom-out}
 #galleryZoom img{max-width:96vw;max-height:92vh;object-fit:contain;border:1px solid #ef8aff;
@@ -160,10 +172,10 @@ const MENU_CONTENT = {
   inicio:  { title: "Bienvenidos", text: "¡Hola! Gracias por visitar mi pequeño mundo.\\nUn lugar lleno de música, cariño y buenos recuerdos." },
   sobre:   { title: "Sobre mí", text: "No se trata de ser perfecto, se trata de ser tu mejor version cada dia\\nSomos lo vivido, lo aprendido y lo que aun esta por escribirse." },
   musica:  { title: "Mi música", text: "La música acompaña cada emoción y cada recuerdo.\\n¡Gracias por compartir este ritmo conmigo!" },
-  videos:  { title: "Mis videos", text: "Aquí compartiré videos y momentos especiales.\\nPróximamente, nuevas sorpresas." },
+  videos:  { title: "Mis videos", text: "" },
   galeria: { title: "Galería", text: "Una colección de recuerdos, sonrisas y momentos inolvidables.\\n¡Cada imagen cuenta una historia!" },
-  amigos:  { title: "Amigos", text: "A las personas especiales que hacen más bonito el camino:\\n¡Gracias por estar siempre!" },
-  contacto:{ title: "Contáctame", text: "¿Quieres dejarme un mensaje?\\nPuedes encontrarme en xat. ¡Será un placer saludarte!" }
+  amigos:  { title: "Amigos", text: "" },
+  contacto:{ title: "Contáctame", text: "" }
 };
 
 /* Lista de reproducción: la siguiente canción empieza automáticamente al terminar la actual. */
@@ -283,6 +295,36 @@ document.querySelectorAll(".menu-hit").forEach(button => {
           `<img src="${src}" alt="Foto ${index + 1}" loading="lazy">`
         ).join("") +
         '</div>';
+      infoPanel.style.display = "flex";
+      return;
+    }
+
+    if(section === "contacto"){
+      window.open("https://xat.com/granhermano", "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    if(section === "amigos"){
+      infoTitle.textContent = "Amigos";
+      infoText.style.whiteSpace = "normal";
+      infoText.innerHTML = `
+        <div id="friendsList">
+          <a class="friend-link" href="https://xat.me/xSoL" target="_blank" rel="noopener noreferrer">xSoL (18000081)</a>
+          <a class="friend-link" href="https://xat.me/CRES" target="_blank" rel="noopener noreferrer">CRES (666999)</a>
+          <a class="friend-link" href="https://xat.me/marazuL2023" target="_blank" rel="noopener noreferrer"><span><span class="friend-married">Married</span>marazuL2023 (1551582106)</span></a>
+        </div>`;
+      infoPanel.style.display = "flex";
+      return;
+    }
+
+    if(section === "videos"){
+      infoTitle.textContent = "Mis videos";
+      infoText.style.whiteSpace = "normal";
+      infoText.innerHTML = `
+        <div id="videoList">
+          <div><p class="video-label">Video 1</p><iframe class="video-frame" src="https://www.youtube.com/embed/z8bngBdXMaQ" title="Video 1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+          <div><p class="video-label">Video 2</p><iframe class="video-frame" src="https://www.youtube.com/embed/y66AoNFhoDM" title="Video 2" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+        </div>`;
       infoPanel.style.display = "flex";
       return;
     }
