@@ -331,7 +331,7 @@ async function updateStatus(){
   const dot = document.getElementById("status-dot");
   const label = document.getElementById("status-label");
   try{
-    const res = await fetch("https://illuxat.com/api/online/Gabr", {cache:"no-store"});
+    const res = await fetch("https://illuxat.com/api/online/eLcheboLudo", {cache:"no-store"});
     if(!res.ok) throw new Error("HTTP " + res.status);
     const json = await res.json();
     const isOnline = json.data?.status?.toLowerCase() === "online";
